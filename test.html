@@ -1410,7 +1410,7 @@ function update(dt) {
       chashu = { x: 60 + Math.random() * Math.max(60, worldW() - 120), y: 70 + Math.random() * Math.max(60, worldH() - 140), r: 22, life: 9, bobPhase: Math.random() * 6 };
       chashuTimer = 13 + Math.random() * 7;
     }
-  } else {
+  } else if (chashu) {
     chashu.life -= dt; chashu.bobPhase += dt * 3;
     if (chashu.life <= 0) chashu = null;
     else if (player && Math.hypot(player.x - chashu.x, player.y - chashu.y) < player.r * 0.7 + chashu.r * 0.8) {
