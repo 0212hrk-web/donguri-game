@@ -619,7 +619,7 @@ function startBGM() {
   ensureBgmGraph(); applyBgmVolume();
   try { if (bgm.paused) { const p = bgm.play(); if (p && p.catch) p.catch(function() {}); } } catch (e) {}
 }
-// From 12x on, the BGM plays faster and higher-pitched for urgency.
+// From 12x on (16x in ura mode), the BGM plays faster and higher-pitched.
 // preservesPitch=false makes the pitch rise together with the speed.
 let bgmFast = false;
 function setBgmRate(rate) {
@@ -1334,7 +1334,7 @@ function update(dt) {
     showBanner("12倍到達！ともグリーに王冠！", "#c99600", 1700);
     pop(700);
   }
-  if (ratioNow >= 12 && !bgmFast) { bgmFast = true; setBgmRate(1.25); }
+  if (ratioNow >= (uraMode ? 16 : 12) && !bgmFast) { bgmFast = true; setBgmRate(1.25); }
   if (!meteorEvent) {
     // no murk during meteor time: the fog neither starts nor lingers then
     if (ratioNow >= 6 && !obscure) { obscureTimer -= dt; if (obscureTimer <= 0) startObscure(); }
