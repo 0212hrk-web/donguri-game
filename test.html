@@ -1396,7 +1396,7 @@ function update(dt) {
     document.getElementById("debuffTime").textContent = debuff.toFixed(1);
     if (debuff <= 0) dchip.style.display = "none";
   }
-  if (!chashu) {
+  if (!chashu && !uraMode) { // no chashu in ura mode
     chashuTimer -= dt;
     if (chashuTimer <= 0) {
       chashu = { x: 60 + Math.random() * Math.max(60, worldW() - 120), y: 70 + Math.random() * Math.max(60, worldH() - 140), r: 22, life: 9, bobPhase: Math.random() * 6 };
