@@ -1151,7 +1151,7 @@ try { best = Number(localStorage.getItem("donguri_best") || 0); } catch (e) {}
 loadStats();
 
 function reset() {
-  player = { x: 0, y: 0, r: START_R * 10, vx: 0, vy: 0, tilt: 0, face: 1 };
+  player = { x: 0, y: 0, r: START_R * 10, vx: 0, vy: 0, tilt: 0 };
   zoom = Math.max(0.22, Math.min(1, Math.pow(START_R / player.r, 0.55)));
   player.x = W / zoom / 2; player.y = H / zoom / 2;
   enemies = []; particles = []; score = 0; eaten = 0; elapsed = 0; spawnTimer = 0.3;
@@ -1523,7 +1523,6 @@ function update(dt) {
   player.x = Math.max(player.r * 0.6, Math.min(worldW() - player.r * 0.6, player.x));
   player.y = Math.max(player.r * 0.6, Math.min(worldH() - player.r * 0.6, player.y));
   player.tilt = Math.max(-0.12, Math.min(0.12, player.vx / 900 * 0.12));
-  if (player.vx > 20) player.face = 1; else if (player.vx < -20) player.face = -1;
 
   // enemies
   spawnTimer -= dt;
@@ -1672,11 +1671,11 @@ function draw() {
       ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang);
       ctx.shadowColor = "rgba(170,80,255,.95)"; ctx.shadowBlur = 40;
       ctx.fillStyle = "rgba(150,60,255," + (0.55 * a) + ")";
-      ctx.fillRect(0, -hw, b.len, hw * 2);
+      ctx.fillRect(-b.len, -hw, b.len * 2, hw * 2);
       ctx.fillStyle = "rgba(200,140,255," + (0.75 * a) + ")";
-      ctx.fillRect(0, -hw * 0.62, b.len, hw * 1.24);
+      ctx.fillRect(-b.len, -hw * 0.62, b.len * 2, hw * 1.24);
       ctx.fillStyle = "rgba(255,245,255," + (0.95 * a) + ")";
-      ctx.fillRect(0, -hw * 0.30, b.len, hw * 0.60);
+      ctx.fillRect(-b.len, -hw * 0.30, b.len * 2, hw * 0.60);
       const mg = ctx.createRadialGradient(0, 0, 0, 0, 0, hw * 1.5);
       mg.addColorStop(0, "rgba(255,240,255," + (0.95 * a) + ")");
       mg.addColorStop(0.4, "rgba(200,120,255," + (0.7 * a) + ")");
@@ -2125,8 +2124,7 @@ function useSpecial() {
   // ura mode: on top of the surrounding flash, a huge straight beam from the mouth
   let beam = null;
   if (uraMode) {
-    const ang = player.face < 0 ? Math.PI : 0; // from the mouth: horizontal only
-    beam = { x: player.x + player.face * player.r * 0.18, y: player.y + player.r * 0.22, ang: ang,
+    beam = { x: player.x, y: player.y + player.r * 0.22, ang: 0, // from the mouth: horizontal, both ways
              halfW: player.r * 0.55, len: Math.hypot(worldW(), worldH()) };
     flashFx.beam = beam;
   }
@@ -2136,9 +2134,9 @@ function useSpecial() {
     let hit = Math.hypot(player.x - e.x, player.y - e.y) <= flashFx.R + e.r * 0.3;
     if (!hit && beam) {
       const dx = e.x - beam.x, dy = e.y - beam.y;
-      const along = dx * Math.cos(beam.ang) + dy * Math.sin(beam.ang);
+      const along = Math.abs(dx * Math.cos(beam.ang) + dy * Math.sin(beam.ang));
       const perp = Math.abs(-dx * Math.sin(beam.ang) + dy * Math.cos(beam.ang));
-      hit = along > 0 && along < beam.len && perp < beam.halfW + e.r * 0.4;
+      hit = along < beam.len && perp < beam.halfW + e.r * 0.4;
     }
     if (hit) {
       score += Math.max(10, Math.round(e.r * 1.5));
