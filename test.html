@@ -1151,8 +1151,9 @@ try { best = Number(localStorage.getItem("donguri_best") || 0); } catch (e) {}
 loadStats();
 
 function reset() {
-  zoom = 1;
-  player = { x: W / 2, y: H / 2, r: START_R * 10, vx: 0, vy: 0, tilt: 0 };
+  player = { x: 0, y: 0, r: START_R * 10, vx: 0, vy: 0, tilt: 0 };
+  zoom = Math.max(0.22, Math.min(1, Math.pow(START_R / player.r, 0.55)));
+  player.x = W / zoom / 2; player.y = H / zoom / 2;
   enemies = []; particles = []; score = 0; eaten = 0; elapsed = 0; spawnTimer = 0.3;
   noGuideRun = !showGuide;
   invincible = 0; gold = null; goldSpawnTimer = 7 + Math.random() * 5; garlicT = 0; garlicAngle = 0;
@@ -1559,7 +1560,12 @@ function update(dt) {
 
 // ---------- draw ----------
 function drawPlayerSprite() {
-  if (uraMode) { drawSprite(enemyImg, player.x, player.y, player.r, player.tilt); return; }
+  if (uraMode) {
+    const hg = ctx.createRadialGradient(player.x, player.y, player.r * 0.4, player.x, player.y, player.r * 1.3);
+    hg.addColorStop(0, "rgba(255,226,190,0.40)"); hg.addColorStop(1, "rgba(255,226,190,0)");
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(player.x, player.y, player.r * 1.3, 0, Math.PI * 2); ctx.fill();
+    drawSprite(enemyImg, player.x, player.y, player.r, player.tilt); return;
+  }
   drawCostumeBack(player.x, player.y, player.r);
   drawSprite(currentPlayerImg(), player.x, player.y, player.r, player.tilt);
   drawCostumeFront(player.x, player.y, player.r, player.r >= START_R * 12);
