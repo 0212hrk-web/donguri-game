@@ -1151,7 +1151,7 @@ try { best = Number(localStorage.getItem("donguri_best") || 0); } catch (e) {}
 loadStats();
 
 function reset() {
-  player = { x: 0, y: 0, r: START_R * 10, vx: 0, vy: 0, tilt: 0 };
+  player = { x: 0, y: 0, r: START_R * 10, vx: 0, vy: 0, tilt: 0, face: 1 };
   zoom = Math.max(0.22, Math.min(1, Math.pow(START_R / player.r, 0.55)));
   player.x = W / zoom / 2; player.y = H / zoom / 2;
   enemies = []; particles = []; score = 0; eaten = 0; elapsed = 0; spawnTimer = 0.3;
@@ -1523,6 +1523,7 @@ function update(dt) {
   player.x = Math.max(player.r * 0.6, Math.min(worldW() - player.r * 0.6, player.x));
   player.y = Math.max(player.r * 0.6, Math.min(worldH() - player.r * 0.6, player.y));
   player.tilt = Math.max(-0.12, Math.min(0.12, player.vx / 900 * 0.12));
+  if (player.vx > 20) player.face = 1; else if (player.vx < -20) player.face = -1;
 
   // enemies
   spawnTimer -= dt;
@@ -2124,9 +2125,8 @@ function useSpecial() {
   // ura mode: on top of the surrounding flash, a huge straight beam from the mouth
   let beam = null;
   if (uraMode) {
-    const sp = Math.hypot(player.vx, player.vy);
-    const ang = sp > 30 ? Math.atan2(player.vy, player.vx) : -Math.PI / 2; // movement direction, else up
-    beam = { x: player.x, y: player.y + player.r * 0.22, ang: ang,
+    const ang = player.face < 0 ? Math.PI : 0; // from the mouth: horizontal only
+    beam = { x: player.x + player.face * player.r * 0.18, y: player.y + player.r * 0.22, ang: ang,
              halfW: player.r * 0.55, len: Math.hypot(worldW(), worldH()) };
     flashFx.beam = beam;
   }
