@@ -1572,6 +1572,7 @@ function drawPlayerSprite() {
 }
 function drawSprite(img, x, y, r, tilt) {
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return; // image not loaded yet: skip just this sprite
   const h = r * 2, w = h * (iw / ih);
   ctx.save(); ctx.translate(x, y); ctx.rotate(tilt || 0);
   ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore();
@@ -1592,7 +1593,12 @@ function draw() {
     ctx.ellipse(c.x + 26 * c.s, c.y + 4 * c.s, 30 * c.s, 13 * c.s, 0, 0, Math.PI * 2);
     ctx.fill();
   });
-  if (!spritesReady) { ctx.restore(); return; }
+  if (!spritesReady) {
+    ctx.save(); ctx.fillStyle = "rgba(90,60,20,.85)"; ctx.textAlign = "center";
+    ctx.font = "bold " + Math.round(22 / zoom) + "px sans-serif";
+    ctx.fillText("読み込み中…", worldW() / 2, worldH() / 2);
+    ctx.restore();
+  }
   // enemies
   enemies.forEach(function(e) {
     const ey = e.y + Math.sin(e.bobPhase) * (e.bobAmp == null ? 8 : e.bobAmp);
